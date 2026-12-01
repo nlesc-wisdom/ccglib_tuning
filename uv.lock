@@ -21,22 +21,31 @@ name = "ccglib-tuning"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "cuda-bindings", version = "13.4.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "cuda-bindings", version = "13.5.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "cuda-core", version = "1.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "cuda-core", version = "1.3.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "polars", version = "2.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "polars", version = "2.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "tqdm" },
 ]
 
+[package.optional-dependencies]
+cuda = [
+    { name = "cuda-bindings", version = "13.4.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "cuda-bindings", version = "13.5.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "cuda-core", version = "1.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "cuda-core", version = "1.3.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
+hip = [
+    { name = "hip-python" },
+]
+
 [package.metadata]
 requires-dist = [
-    { name = "cuda-bindings" },
-    { name = "cuda-core" },
+    { name = "cuda-bindings", marker = "extra == 'cuda'" },
+    { name = "cuda-core", marker = "extra == 'cuda'" },
+    { name = "hip-python", marker = "extra == 'hip'" },
     { name = "polars" },
     { name = "tqdm" },
 ]
+provides-extras = ["cuda", "hip"]
 
 [[package]]
 name = "colorama"
@@ -244,6 +253,18 @@ resolution-markers = [
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/62/8e/e6101ff068e7e78b362879ffc0c7cbfe68c9742943c9b034f009fe19f88f/cuda_pathfinder-1.9.1-py3-none-any.whl", hash = "sha256:b743c132f90ad2d1e71d43fd28f31ebcde518f943e50fd44aca62b2a80d5230d", size = 63462, upload-time = "2026-11-19T04:26:29.241Z" },
+]
+
+[[package]]
+name = "hip-python"
+version = "10.0.0.0.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "rocm-bindings-core" },
+    { name = "rocm-bindings-hip" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/01/ee/0772046d530a78533e717ecfb302a2c59b438c9217cb70a1b3d2a7a845f6/hip_python-10.0.0.0.1.2-py3-none-any.whl", hash = "sha256:5a3d06b5248024ee7fe38b69350024cb955c02928d93aa47d48e67e4c76b13e7", size = 6335, upload-time = "2026-09-24T21:57:39.892Z" },
 ]
 
 [[package]]
@@ -537,6 +558,29 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/45/1e/6f8d85c61a7e98b12a595107acbd61a24d9ad743d9d0aab28ef55bb0c06a/polars_runtime_32-2.2.0-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:42252974155821799b161cb9e5166f1764375343cff3d5fbe2212643d0debb8a", size = 52216657, upload-time = "2026-11-24T18:16:15.039Z" },
     { url = "https://files.pythonhosted.org/packages/98/b0/46ba9b0a91334c88d4e5d5108daccaeda1e77726ca11f31357191d7aae69/polars_runtime_32-2.2.0-cp311-abi3-win_amd64.whl", hash = "sha256:3f2d5e0a7d9e03aef11d382b36dc94246ab481b183ec3607a5d92c587f58dacf", size = 51306423, upload-time = "2026-11-24T18:16:18.099Z" },
     { url = "https://files.pythonhosted.org/packages/87/41/67a04da817ce2cfe3cda95c7c3b8b654f01e80bb345905238bff85a6bce9/polars_runtime_32-2.2.0-cp311-abi3-win_arm64.whl", hash = "sha256:4f8ec9b7d419ffbba06226aa127444a8a2e9c9c9aeb6a5fb6d1a00c4f19744fe", size = 45845426, upload-time = "2026-11-24T18:16:57.896Z" },
+]
+
+[[package]]
+name = "rocm-bindings-core"
+version = "10.0.0.0.1.2"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4c/a6/ca9268c817a1226fa357f2a7eac4ad76a1e68024e42b4472ab947d34230e/rocm_bindings_core-10.0.0.0.1.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:2296f7154bf569fdfe5819f9c41e26510dfe24eb7bfe957f9432bf7faa72d66f", size = 292863, upload-time = "2026-09-24T21:57:59.476Z" },
+    { url = "https://files.pythonhosted.org/packages/23/b2/3609a9df00e85afd9ce9ea232656876d1fc3a8f1bbb01468915c68283a1c/rocm_bindings_core-10.0.0.0.1.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:943da68c125cbc7f9ecdc8106241881ae29b36fd6b20e62ac0a7bc2782a41041", size = 295192, upload-time = "2026-09-24T21:58:01.036Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/fb/ef47a2c7bbe2baf4356bc9f58f5e3ffba262694b8e396ddb67bd1055fab1/rocm_bindings_core-10.0.0.0.1.2-cp312-abi3-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:5f6111926679b4d64b79dd547a737d38814b77cb39b1db95d790c55958009d90", size = 266006, upload-time = "2026-09-24T21:58:02.173Z" },
+]
+
+[[package]]
+name = "rocm-bindings-hip"
+version = "10.0.0.0.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "rocm-bindings-core" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a6/8c/bd4da2d4f99f05fd0b1b710c088178517c54df9f371e7b24e2cb60eca5cd/rocm_bindings_hip-10.0.0.0.1.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:89b3f6018e49b817d94e531aa455d672ce89852a4472434a0c2ee00a07d18241", size = 3160713, upload-time = "2026-09-24T21:58:03.739Z" },
+    { url = "https://files.pythonhosted.org/packages/91/a5/80e6977a9d3b0e9ce8042e4395dd9c33b8815cb29e14f3f2cdca41c1639a/rocm_bindings_hip-10.0.0.0.1.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b288d26fac3ab77d2f25f4b832397abb1d01157871f23226f9dd389e92b22ee4", size = 3151728, upload-time = "2026-09-24T21:58:05.792Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/f3/1fc1608cf31d4397686a1e161f84b861d8fc662161d8393a0bf541534090/rocm_bindings_hip-10.0.0.0.1.2-cp312-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9d31be6c1a4c19d4ded2f2222da3f4bce14d81c58680bd119bffce983e466039", size = 3151180, upload-time = "2026-09-24T21:58:07.711Z" },
 ]
 
 [[package]]
