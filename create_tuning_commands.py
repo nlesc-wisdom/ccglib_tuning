@@ -54,6 +54,9 @@ class HipGpu:
 
 GPU_CLASSES = {"cuda": CudaGpu, "hip": HipGpu}
 
+# Kernel Tuner backend for each GPU vendor
+BACKENDS = {"cuda": "cupy", "hip": "hip"}
+
 
 def type_to_size(type_name):
     match type_name:
@@ -136,7 +139,7 @@ if __name__ == "__main__":
         "type_out": "float32",
         "observer": "pmt",
         "kernel": "opt",
-        "backend": "cupy",
+        "backend": BACKENDS[args.vendor],
         "ccglib": ccglib_dir,
         "name": f"cache/raw/{gpu.name.lower().replace(' ', '_')}"
     }

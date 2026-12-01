@@ -34,7 +34,7 @@ To run a script in this environment, put `uv run` before the command. For exampl
 uv run ./create_tuning_commands.py
 ```
 
-The script `create_tuning_commands.py` has the argument `--vendor`. Use `--vendor cuda` for an NVIDIA GPU. This is the default. Use `--vendor hip` for an AMD GPU. For example:
+The script `create_tuning_commands.py` has the argument `--vendor`. Use `--vendor cuda` for an NVIDIA GPU. This is the default. Use `--vendor hip` for an AMD GPU. The script also sets the backend for the vendor: `cupy` for `cuda` and `hip` for `hip`. For example:
 
 ```
 uv run ./create_tuning_commands.py --vendor hip
