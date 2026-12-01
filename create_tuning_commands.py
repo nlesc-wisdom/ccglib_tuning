@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-from functools import cache
+import argparse
 from pathlib import Path
 
 
@@ -52,20 +52,7 @@ class HipGpu:
         return total_mem
 
 
-@cache
-def get_gpu():
-    """Use the NVIDIA GPU if available, otherwise the AMD GPU."""
-    errors = []
-    for gpu_class in (CudaGpu, HipGpu):
-        try:
-            return gpu_class()
-        except Exception as e:  # noqa: BLE001  # any failure (missing library, driver or device) means: try the next vendor
-            errors.append(f"{gpu_class.__name__}: {e}")
-    raise RuntimeError("No supported GPU found:\n" + "\n".join(errors))
-
-
-def get_max_memory():
-    return get_gpu().total_memory
+GPU_CLASSES = {"cuda": CudaGpu, "hip": HipGpu}
 
 
 def type_to_size(type_name):
@@ -89,15 +76,14 @@ def type_to_size(type_name):
     return type_size
 
 
-def check_memory_requirement(b, m, n, k, type_in_size, type_out_size):
-    max_size = get_max_memory()
+def check_memory_requirement(b, m, n, k, type_in_size, type_out_size, max_size):
     sizeA = 2 * b * m * k * type_in_size
     sizeB = 2 * b * n * k * type_in_size
     sizeC = 2 * b * m * n * type_out_size
     return (sizeA + sizeB + sizeC) < max_size
 
 
-def construct_axis_search_space(type_in, type_out):
+def construct_axis_search_space(type_in, type_out, max_size):
     type_in_size = type_to_size(type_in)
     type_out_size = type_to_size(type_out)
 
@@ -112,30 +98,36 @@ def construct_axis_search_space(type_in, type_out):
     variable = mnk_min
     while variable <= mnk_max:
         for b in batch_sizes:
-            if check_memory_requirement(b, variable, variable, variable, type_in_size, type_out_size):
+            if check_memory_requirement(b, variable, variable, variable, type_in_size, type_out_size, max_size):
                 yield f"-b {b} -m {variable} -n {variable} -k {variable}"
             # fixed M
-            if check_memory_requirement(b, fixed, variable, variable, type_in_size, type_out_size):
+            if check_memory_requirement(b, fixed, variable, variable, type_in_size, type_out_size, max_size):
                 yield f"-b {b} -m {fixed} -n {variable} -k {variable}"
             # fixed N
-            if check_memory_requirement(b, variable, fixed, variable, type_in_size, type_out_size):
+            if check_memory_requirement(b, variable, fixed, variable, type_in_size, type_out_size, max_size):
                 yield f"-b {b} -m {variable} -n {fixed} -k {variable}"
             # fixed K
-            if check_memory_requirement(b, variable, variable, fixed, type_in_size, type_out_size):
+            if check_memory_requirement(b, variable, variable, fixed, type_in_size, type_out_size, max_size):
                 yield f"-b {b} -m {variable} -n {variable} -k {fixed}"
             # only M variable
-            if check_memory_requirement(b, variable, fixed, fixed, type_in_size, type_out_size):
+            if check_memory_requirement(b, variable, fixed, fixed, type_in_size, type_out_size, max_size):
                 yield f"-b {b} -m {variable} -n {fixed} -k {fixed}"
             # only N variable
-            if check_memory_requirement(b, fixed, variable, fixed, type_in_size, type_out_size):
+            if check_memory_requirement(b, fixed, variable, fixed, type_in_size, type_out_size, max_size):
                 yield f"-b {b} -m {fixed} -n {variable} -k {fixed}"
             # only K variable
-            if check_memory_requirement(b, fixed, fixed, variable, type_in_size, type_out_size):
+            if check_memory_requirement(b, fixed, fixed, variable, type_in_size, type_out_size, max_size):
                 yield f"-b {b} -m {fixed} -n {fixed} -k {variable}"
         variable *= 2
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Create the commands to tune ccglib on this GPU")
+    parser.add_argument("--vendor", choices=sorted(GPU_CLASSES), default="cuda", help="GPU vendor (default: %(default)s)")
+    args = parser.parse_args()
+
+    gpu = GPU_CLASSES[args.vendor]()
+
     # assume ccglib is next to this repo
     ccglib_dir = Path(__file__).resolve().parent.parent / "ccglib"
 
@@ -146,13 +138,13 @@ if __name__ == "__main__":
         "kernel": "opt",
         "backend": "cupy",
         "ccglib": ccglib_dir,
-        "name": f"cache/raw/{get_gpu().name.lower().replace(' ', '_')}"
+        "name": f"cache/raw/{gpu.name.lower().replace(' ', '_')}"
     }
 
     fixed_arg_str = " ".join((f"--{k}={v}" for k, v in fixed_args.items()))
 
     tuning_args = []
-    for item in construct_axis_search_space(fixed_args["type_in"], fixed_args["type_out"]):
+    for item in construct_axis_search_space(fixed_args["type_in"], fixed_args["type_out"], gpu.total_memory):
         # avoid duplicates
         if item not in tuning_args:
             tuning_args.append(item)

@@ -34,7 +34,11 @@ To run a script in this environment, put `uv run` before the command. For exampl
 uv run ./create_tuning_commands.py
 ```
 
-The script `create_tuning_commands.py` uses the NVIDIA GPU if it finds one. If not, it uses the AMD GPU.
+The script `create_tuning_commands.py` has the argument `--vendor`. Use `--vendor cuda` for an NVIDIA GPU. This is the default. Use `--vendor hip` for an AMD GPU. For example:
+
+```
+uv run ./create_tuning_commands.py --vendor hip
+```
 
 The commands in `tuning_commands.txt` run `tune_gemm.py` from `ccglib`. This script has its own requirements (for example `kernel_tuner`, `cupy` and `pmt`). Install them in the same environment before you run the commands.
 
@@ -51,7 +55,7 @@ The tuning has three steps.
 Run this command:
 
 ```
-uv run ./create_tuning_commands.py
+uv run ./create_tuning_commands.py   # add --vendor hip for an AMD GPU
 ```
 
 The script writes the file `tuning_commands.txt`. Each line in this file is one command. Each command runs `ccglib/tuning/tune_gemm.py` for one matrix size.
