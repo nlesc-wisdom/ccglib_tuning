@@ -26,7 +26,7 @@ uv sync --extra cuda   # NVIDIA GPU
 uv sync --extra hip    # AMD GPU
 ```
 
-These commands make a `.venv` directory and install the packages that `pyproject.toml` lists. The `cuda` extra installs `cuda-bindings` and `cuda-core`. The `hip` extra installs `hip-python`.
+These commands make a `.venv` directory and install the packages that `pyproject.toml` lists. The `cuda` extra installs `cuda-bindings` and `cuda-core`. The `hip` extra installs `hip-python`. An AMD GPU also needs the ROCm HIP runtime. `hip-python` uses it.
 
 To run a script in this environment, put `uv run` before the command. For example:
 

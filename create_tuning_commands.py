@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-import ctypes
 from functools import cache
 from pathlib import Path
 
@@ -27,28 +26,30 @@ class CudaGpu:
 
 
 class HipGpu:
-    """AMD GPU, accessed via the HIP runtime library (no Python packages needed)."""
+    """AMD GPU, accessed via hip-python."""
 
     def __init__(self):
-        self._hip = ctypes.CDLL("libamdhip64.so")
-        self._check(self._hip.hipInit(0))
-        self._check(self._hip.hipSetDevice(0))
+        from hip import hip
+
+        self._hip = hip
+        self._check(*hip.hipInit(0))
+        self._check(*hip.hipSetDevice(0))
 
     @staticmethod
-    def _check(err):
+    def _check(err, *_results):
         assert err == 0, f"HIP call failed with error code {err}"
 
     @property
     def name(self):
-        buf = ctypes.create_string_buffer(256)
-        self._check(self._hip.hipDeviceGetName(buf, len(buf), 0))
-        return buf.value.decode()
+        err, props = self._hip.hipGetDeviceProperties(0)
+        self._check(err)
+        return props.name
 
     @property
     def total_memory(self):
-        free_mem, total_mem = ctypes.c_size_t(), ctypes.c_size_t()
-        self._check(self._hip.hipMemGetInfo(ctypes.byref(free_mem), ctypes.byref(total_mem)))
-        return total_mem.value
+        err, _free_mem, total_mem = self._hip.hipMemGetInfo()
+        self._check(err)
+        return total_mem
 
 
 @cache
