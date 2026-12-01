@@ -58,7 +58,7 @@ def get_gpu():
     for gpu_class in (CudaGpu, HipGpu):
         try:
             return gpu_class()
-        except Exception as e:  # missing library, no driver, no device, ...
+        except Exception as e:  # noqa: BLE001  # any failure (missing library, driver or device) means: try the next vendor
             errors.append(f"{gpu_class.__name__}: {e}")
     raise RuntimeError("No supported GPU found:\n" + "\n".join(errors))
 
