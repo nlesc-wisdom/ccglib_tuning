@@ -6,7 +6,7 @@ See also tuning results at the time of the ccglib paper [here](https://github.co
 
 ## Requirements
 
-- A CUDA GPU.
+- An NVIDIA GPU (CUDA) or an AMD GPU (ROCm).
 - The `ccglib` repository. Put it in the same parent directory as this repository.
 - Python 3.10 or later.
 - [uv](https://docs.astral.sh/uv/).
@@ -25,12 +25,18 @@ Install the Python packages with this command:
 uv sync
 ```
 
-This command makes a `.venv` directory and installs the packages that `pyproject.toml` lists.
+This command makes a `.venv` directory and installs the packages that `pyproject.toml` lists. The list has the packages for both GPU APIs: `cuda-bindings` and `cuda-core` for CUDA (NVIDIA GPU), and `hip-python` for HIP (AMD GPU). You select the API with the `--api` argument of the script. An AMD GPU also needs the ROCm HIP runtime. `hip-python` uses it.
 
 To run a script in this environment, put `uv run` before the command. For example:
 
 ```
 uv run ./create_tuning_commands.py
+```
+
+The script `create_tuning_commands.py` has the required argument `--api`. There is no default. Use `--api cuda` for an NVIDIA GPU. Use `--api hip` for an AMD GPU. The script also sets the backend for the API: `cupy` for `cuda` and `hip` for `hip`. For example:
+
+```
+uv run ./create_tuning_commands.py --api hip
 ```
 
 The commands in `tuning_commands.txt` run `tune_gemm.py` from `ccglib`. This script has its own requirements (for example `kernel_tuner`, `cupy` and `pmt`). Install them in the same environment before you run the commands.
@@ -48,7 +54,7 @@ The tuning has three steps.
 Run this command:
 
 ```
-uv run ./create_tuning_commands.py
+uv run ./create_tuning_commands.py --api cuda   # or --api hip for an AMD GPU
 ```
 
 The script writes the file `tuning_commands.txt`. Each line in this file is one command. Each command runs `ccglib/tuning/tune_gemm.py` for one matrix size.
