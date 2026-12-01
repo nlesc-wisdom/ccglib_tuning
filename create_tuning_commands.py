@@ -7,12 +7,19 @@ class CudaGpu:
     """NVIDIA GPU, accessed via cuda-python."""
 
     def __init__(self):
-        from cuda.bindings import driver
-        from cuda.core import Device
+        try:
+            from cuda.bindings import driver
+            from cuda.core import Device
 
-        self._driver = driver
-        self._device = Device()
-        self._device.set_current()
+            self._driver = driver
+            self._device = Device()
+            self._device.set_current()
+        except (ImportError, RuntimeError) as e:
+            raise RuntimeError(
+                f"Failed to initialize the CUDA GPU ({e}). "
+                "Is the NVIDIA driver installed and is an NVIDIA GPU available? "
+                "Use --api hip for an AMD GPU."
+            ) from e
 
     @property
     def name(self):
@@ -29,15 +36,23 @@ class HipGpu:
     """AMD GPU, accessed via hip-python."""
 
     def __init__(self):
-        from hip import hip
+        try:
+            from hip import hip
 
-        self._hip = hip
-        self._check(*hip.hipInit(0))
-        self._check(*hip.hipSetDevice(0))
+            self._hip = hip
+            self._check(*hip.hipInit(0))
+            self._check(*hip.hipSetDevice(0))
+        except (ImportError, RuntimeError) as e:
+            raise RuntimeError(
+                f"Failed to initialize the HIP GPU ({e}). "
+                "Is ROCm (libamdhip64.so) installed and is an AMD GPU available? "
+                "Use --api cuda for an NVIDIA GPU."
+            ) from e
 
     @staticmethod
     def _check(err, *_results):
-        assert err == 0, f"HIP call failed with error code {err}"
+        if err != 0:
+            raise RuntimeError(f"HIP call failed with error code {err}")
 
     @property
     def name(self):
@@ -129,7 +144,10 @@ if __name__ == "__main__":
     parser.add_argument("--api", choices=sorted(GPU_CLASSES), required=True, help="GPU API: cuda (NVIDIA) or hip (AMD)")
     args = parser.parse_args()
 
-    gpu = GPU_CLASSES[args.api]()
+    try:
+        gpu = GPU_CLASSES[args.api]()
+    except RuntimeError as e:
+        parser.exit(1, f"{parser.prog}: error: {e}\n")
 
     # assume ccglib is next to this repo
     ccglib_dir = Path(__file__).resolve().parent.parent / "ccglib"
