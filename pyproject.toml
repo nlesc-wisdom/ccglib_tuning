@@ -1,0 +1,16 @@
+[project]
+name = "ccglib-tuning"
+version = "0.1.0"
+description = "Scripts to tune the GEMM kernels of ccglib on a GPU"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = [
+    "cuda-bindings",
+    "cuda-core",
+    "polars",
+    "tqdm",
+]
+
+[tool.uv]
+package = false
