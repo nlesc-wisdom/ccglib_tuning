@@ -11,6 +11,14 @@ See also tuning results at the time of the ccglib paper [here](https://github.co
 - Python 3.10 or later.
 - [uv](https://docs.astral.sh/uv/).
 
+If `uv` is not installed, you can install it in your home directory. You do not need root access:
+
+```
+pip install --user uv
+```
+
+This needs `pip`. On a cluster, load a Python module first. For example, on Snellius use `module load 2025 Python`. Make sure that `~/.local/bin` is in your `PATH`. You can also use the [standalone installer](https://docs.astral.sh/uv/getting-started/installation/) from the uv documentation.
+
 Install the Python packages with this command:
 
 ```
