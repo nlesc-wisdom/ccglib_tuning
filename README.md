@@ -25,7 +25,7 @@ Install the Python packages with this command:
 uv sync
 ```
 
-This command makes a `.venv` directory and installs the packages that `pyproject.toml` lists. The list has the packages for both GPU vendors: `cuda-bindings` and `cuda-core` for an NVIDIA GPU, and `hip-python` for an AMD GPU. You select the vendor with the `--vendor` argument of the script. An AMD GPU also needs the ROCm HIP runtime. `hip-python` uses it.
+This command makes a `.venv` directory and installs the packages that `pyproject.toml` lists. The list has the packages for both GPU APIs: `cuda-bindings` and `cuda-core` for CUDA (NVIDIA GPU), and `hip-python` for HIP (AMD GPU). You select the API with the `--api` argument of the script. An AMD GPU also needs the ROCm HIP runtime. `hip-python` uses it.
 
 To run a script in this environment, put `uv run` before the command. For example:
 
@@ -33,10 +33,10 @@ To run a script in this environment, put `uv run` before the command. For exampl
 uv run ./create_tuning_commands.py
 ```
 
-The script `create_tuning_commands.py` has the argument `--vendor`. Use `--vendor cuda` for an NVIDIA GPU. This is the default. Use `--vendor hip` for an AMD GPU. The script also sets the backend for the vendor: `cupy` for `cuda` and `hip` for `hip`. For example:
+The script `create_tuning_commands.py` has the required argument `--api`. There is no default. Use `--api cuda` for an NVIDIA GPU. Use `--api hip` for an AMD GPU. The script also sets the backend for the API: `cupy` for `cuda` and `hip` for `hip`. For example:
 
 ```
-uv run ./create_tuning_commands.py --vendor hip
+uv run ./create_tuning_commands.py --api hip
 ```
 
 The commands in `tuning_commands.txt` run `tune_gemm.py` from `ccglib`. This script has its own requirements (for example `kernel_tuner`, `cupy` and `pmt`). Install them in the same environment before you run the commands.
@@ -54,7 +54,7 @@ The tuning has three steps.
 Run this command:
 
 ```
-uv run ./create_tuning_commands.py   # add --vendor hip for an AMD GPU
+uv run ./create_tuning_commands.py --api cuda   # or --api hip for an AMD GPU
 ```
 
 The script writes the file `tuning_commands.txt`. Each line in this file is one command. Each command runs `ccglib/tuning/tune_gemm.py` for one matrix size.

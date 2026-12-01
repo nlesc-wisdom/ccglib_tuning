@@ -54,7 +54,7 @@ class HipGpu:
 
 GPU_CLASSES = {"cuda": CudaGpu, "hip": HipGpu}
 
-# Kernel Tuner backend for each GPU vendor
+# Kernel Tuner backend for each GPU API
 BACKENDS = {"cuda": "cupy", "hip": "hip"}
 
 
@@ -126,10 +126,10 @@ def construct_axis_search_space(type_in, type_out, max_size):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Create the commands to tune ccglib on this GPU")
-    parser.add_argument("--vendor", choices=sorted(GPU_CLASSES), default="cuda", help="GPU vendor (default: %(default)s)")
+    parser.add_argument("--api", choices=sorted(GPU_CLASSES), required=True, help="GPU API: cuda (NVIDIA) or hip (AMD)")
     args = parser.parse_args()
 
-    gpu = GPU_CLASSES[args.vendor]()
+    gpu = GPU_CLASSES[args.api]()
 
     # assume ccglib is next to this repo
     ccglib_dir = Path(__file__).resolve().parent.parent / "ccglib"
@@ -139,7 +139,7 @@ if __name__ == "__main__":
         "type_out": "float32",
         "observer": "pmt",
         "kernel": "opt",
-        "backend": BACKENDS[args.vendor],
+        "backend": BACKENDS[args.api],
         "ccglib": ccglib_dir,
         "name": f"cache/raw/{gpu.name.lower().replace(' ', '_')}"
     }
