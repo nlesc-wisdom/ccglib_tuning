@@ -6,7 +6,7 @@ See also tuning results at the time of the ccglib paper [here](https://github.co
 
 ## Requirements
 
-- A CUDA GPU.
+- An NVIDIA GPU (CUDA) or an AMD GPU (ROCm).
 - The `ccglib` repository. Put it in the same parent directory as this repository.
 - Python 3.10 or later.
 - [uv](https://docs.astral.sh/uv/).
@@ -25,13 +25,17 @@ Install the Python packages with this command:
 uv sync
 ```
 
-This command makes a `.venv` directory and installs the packages that `pyproject.toml` lists.
+This command makes a `.venv` directory and installs the packages that `pyproject.toml` lists. The CUDA packages are in the list, also for an AMD GPU. They do no harm on an AMD machine.
+
+An AMD GPU also needs the ROCm HIP runtime (`libamdhip64.so`). The script finds this library with the system search path. It does not need an extra Python package.
 
 To run a script in this environment, put `uv run` before the command. For example:
 
 ```
 uv run ./create_tuning_commands.py
 ```
+
+The script `create_tuning_commands.py` uses the NVIDIA GPU if it finds one. If not, it uses the AMD GPU.
 
 The commands in `tuning_commands.txt` run `tune_gemm.py` from `ccglib`. This script has its own requirements (for example `kernel_tuner`, `cupy` and `pmt`). Install them in the same environment before you run the commands.
 

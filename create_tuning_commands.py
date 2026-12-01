@@ -1,19 +1,70 @@
 #!/usr/bin/env python
+import ctypes
 from functools import cache
 from pathlib import Path
 
-from cuda.bindings import driver
-from cuda.core import Device
 
-device = Device()
-device.set_current()
+class CudaGpu:
+    """NVIDIA GPU, accessed via cuda-python."""
+
+    def __init__(self):
+        from cuda.bindings import driver
+        from cuda.core import Device
+
+        self._driver = driver
+        self._device = Device()
+        self._device.set_current()
+
+    @property
+    def name(self):
+        return self._device.name
+
+    @property
+    def total_memory(self):
+        err, _free_mem, total_mem = self._driver.cuMemGetInfo()
+        assert total_mem is not None, f"Failed to get size of GPU memory ({err})"
+        return total_mem
+
+
+class HipGpu:
+    """AMD GPU, accessed via the HIP runtime library (no Python packages needed)."""
+
+    def __init__(self):
+        self._hip = ctypes.CDLL("libamdhip64.so")
+        self._check(self._hip.hipInit(0))
+        self._check(self._hip.hipSetDevice(0))
+
+    @staticmethod
+    def _check(err):
+        assert err == 0, f"HIP call failed with error code {err}"
+
+    @property
+    def name(self):
+        buf = ctypes.create_string_buffer(256)
+        self._check(self._hip.hipDeviceGetName(buf, len(buf), 0))
+        return buf.value.decode()
+
+    @property
+    def total_memory(self):
+        free_mem, total_mem = ctypes.c_size_t(), ctypes.c_size_t()
+        self._check(self._hip.hipMemGetInfo(ctypes.byref(free_mem), ctypes.byref(total_mem)))
+        return total_mem.value
 
 
 @cache
+def get_gpu():
+    """Use the NVIDIA GPU if available, otherwise the AMD GPU."""
+    errors = []
+    for gpu_class in (CudaGpu, HipGpu):
+        try:
+            return gpu_class()
+        except Exception as e:  # missing library, no driver, no device, ...
+            errors.append(f"{gpu_class.__name__}: {e}")
+    raise RuntimeError("No supported GPU found:\n" + "\n".join(errors))
+
+
 def get_max_memory():
-    err, _free_mem, total_mem = driver.cuMemGetInfo()
-    assert total_mem is not None, f"Failed to get size of GPU memory ({err})"
-    return total_mem
+    return get_gpu().total_memory
 
 
 def type_to_size(type_name):
@@ -94,7 +145,7 @@ if __name__ == "__main__":
         "kernel": "opt",
         "backend": "cupy",
         "ccglib": ccglib_dir,
-        "name": f"cache/raw/{device.name.lower().replace(' ', '_')}"
+        "name": f"cache/raw/{get_gpu().name.lower().replace(' ', '_')}"
     }
 
     fixed_arg_str = " ".join((f"--{k}={v}" for k, v in fixed_args.items()))
