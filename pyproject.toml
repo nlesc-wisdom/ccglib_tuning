@@ -8,6 +8,7 @@ requires-python = ">=3.10"
 dependencies = [
     "cuda-bindings",
     "cuda-core",
+    "hip-python",
     "polars",
     "tqdm",
 ]
