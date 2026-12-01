@@ -1,6 +1,6 @@
 # ccglib tuning
 
-This repository has scripts to tune the GEMM (matrix multiplication) kernels of `ccglib` on a GPU.
+This repository has scripts to tune the complex-valued GEMM (matrix-matrix multiplication) kernels of `ccglib` on a GPU.
 
 See also tuning results at the time of the ccglib paper [here](https://github.com/nlesc-recruit/beamformer-results/tree/main/tuning).
 
