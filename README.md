@@ -39,7 +39,7 @@ The script `create_tuning_commands.py` has the required argument `--api`. There 
 uv run ./create_tuning_commands.py --api hip
 ```
 
-The commands in `tuning_commands.txt` run `tune_gemm.py` from `ccglib`. This script has its own requirements (for example `kernel_tuner`, `cupy` and `pmt`). Install them in the same environment before you run the commands.
+The commands in `tuning_commands_<device_name>.txt` run `tune_gemm.py` from `ccglib`. This script has its own requirements (for example `kernel_tuner`, `cupy` and `pmt`). Install them in the same environment before you run the commands.
 
 ## Workflow
 
@@ -57,7 +57,7 @@ Run this command:
 uv run ./create_tuning_commands.py --api cuda   # or --api hip for an AMD GPU
 ```
 
-The script writes the file `tuning_commands.txt`. Each line in this file is one command. Each command runs `ccglib/tuning/tune_gemm.py` for one matrix size.
+The script writes the file `tuning_commands_<device_name>.txt`. The device name is the name of the GPU in lower case, with an underscore for each space. For example, the file for an AMD Radeon 890M is `tuning_commands_amd_radeon_890m.txt`. Each line in this file is one command. Each command runs `ccglib/tuning/tune_gemm.py` for one matrix size.
 
 The script uses these fixed settings:
 
@@ -90,7 +90,7 @@ The script removes a shape when the matrices A, B and C do not fit in GPU memory
 
 ### Step 2: Run the tuning commands
 
-Run each line of `tuning_commands.txt`. You can run the lines one after the other, or you can use a job scheduler.
+Run each line of `tuning_commands_<device_name>.txt`. You can run the lines one after the other, or you can use a job scheduler.
 
 Each command writes one JSON file in `cache/raw/`. The name of the file contains the matrix size:
 

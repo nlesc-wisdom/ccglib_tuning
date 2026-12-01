@@ -149,6 +149,8 @@ if __name__ == "__main__":
     except RuntimeError as e:
         parser.exit(1, f"{parser.prog}: error: {e}\n")
 
+    device_slug = gpu.name.lower().replace(" ", "_")
+
     # assume ccglib is next to this repo
     ccglib_dir = Path(__file__).resolve().parent.parent / "ccglib"
 
@@ -159,7 +161,7 @@ if __name__ == "__main__":
         "kernel": "opt",
         "backend": BACKENDS[args.api],
         "ccglib": ccglib_dir,
-        "name": f"cache/raw/{gpu.name.lower().replace(' ', '_')}"
+        "name": f"cache/raw/{device_slug}"
     }
 
     fixed_arg_str = " ".join((f"--{k}={v}" for k, v in fixed_args.items()))
@@ -171,7 +173,8 @@ if __name__ == "__main__":
             tuning_args.append(item)
 
     # create command line for each run
-    with open("tuning_commands.txt", "w") as fp:
+    output_fname = f"tuning_commands_{device_slug}.txt"
+    with open(output_fname, "w") as fp:
         for item in tuning_args:
             fp.write(f"{ccglib_dir}/tuning/tune_gemm.py {fixed_arg_str} {item}\n")
         
