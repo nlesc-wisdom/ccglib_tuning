@@ -57,7 +57,7 @@ Run this command:
 uv run ./create_tuning_commands.py --api cuda   # or --api hip for an AMD GPU
 ```
 
-The script writes the file `tuning_commands_<device_name>.txt`. The device name is the name of the GPU in lower case, with an underscore for each space. For example, the file for an AMD Radeon 890M is `tuning_commands_amd_radeon_890m.txt`. Each line in this file is one command. Each command runs `ccglib/tuning/tune_gemm.py` for one matrix size.
+The script writes the file `tuning_commands_<device_name>.txt`. The device name is the name of the GPU in lower case, with an underscore for each space. For example, the file for an NVIDIA RTX A4000 is `tuning_commands_nvidia_rtx_a4000.txt`. Each line in this file is one command. Each command runs `ccglib/tuning/tune_gemm.py` for one matrix size.
 
 The script uses these fixed settings:
 
