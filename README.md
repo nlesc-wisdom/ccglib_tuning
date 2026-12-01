@@ -19,14 +19,13 @@ pip install --user uv
 
 This needs `pip`. On a cluster, load a Python module first. For example, on Snellius use `module load 2025 Python`. Make sure that `~/.local/bin` is in your `PATH`. You can also use the [standalone installer](https://docs.astral.sh/uv/getting-started/installation/) from the uv documentation.
 
-Install the Python packages for your GPU vendor with one of these commands:
+Install the Python packages with this command:
 
 ```
-uv sync --extra cuda   # NVIDIA GPU
-uv sync --extra hip    # AMD GPU
+uv sync
 ```
 
-These commands make a `.venv` directory and install the packages that `pyproject.toml` lists. The `cuda` extra installs `cuda-bindings` and `cuda-core`. The `hip` extra installs `hip-python`. An AMD GPU also needs the ROCm HIP runtime. `hip-python` uses it.
+This command makes a `.venv` directory and installs the packages that `pyproject.toml` lists. The list has the packages for both GPU vendors: `cuda-bindings` and `cuda-core` for an NVIDIA GPU, and `hip-python` for an AMD GPU. You select the vendor with the `--vendor` argument of the script. An AMD GPU also needs the ROCm HIP runtime. `hip-python` uses it.
 
 To run a script in this environment, put `uv run` before the command. For example:
 
