@@ -142,6 +142,7 @@ def construct_axis_search_space(type_in, type_out, max_size):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Create the commands to tune ccglib on this GPU")
     parser.add_argument("--api", choices=sorted(GPU_CLASSES), required=True, help="GPU API: cuda (NVIDIA) or hip (AMD)")
+    parser.add_argument("--gpus", nargs="+", type=int, default=None, help="Space-separate list of GPUs to use (default: %(default)s)")
     args = parser.parse_args()
 
     try:
@@ -171,7 +172,14 @@ if __name__ == "__main__":
             tuning_args.append(item)
 
     # create command line for each run
-    with open("tuning_commands.txt", "w") as fp:
-        for item in tuning_args:
-            fp.write(f"{ccglib_dir}/tuning/tune_gemm.py {fixed_arg_str} {item}\n")
-        
+    gpu_indices = args.gpus if args.gpus else [0]
+
+    for i in gpu_indices:
+        if len(gpu_indices) == 1:
+            fname = "tuning_commands.txt"
+        else:
+            fname = f"tuning_commands_{i:1d}.txt"
+        with open(fname, "w") as fp:
+            for item in tuning_args[gpu_indices.index(i)::len(gpu_indices)]:
+                fp.write(f"{ccglib_dir}/tuning/tune_gemm.py {fixed_arg_str} {item}\n")
+
