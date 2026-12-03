@@ -98,9 +98,21 @@ The script chooses the matrix sizes as follows:
 
 The script removes a shape when the matrices A, B and C do not fit in GPU memory. The script also removes duplicate shapes.
 
+#### Split the commands for multiple GPUs
+
+To divide the commands over multiple GPUs, give the GPU indices with the argument `--gpus`. For example:
+
+```
+uv run ./create_tuning_commands.py --api cuda --gpus 0 1
+```
+
+With two or more indices, the script writes one file for each index: `tuning_commands_<device_name>_<index>.txt`. Each command goes into only one file. With one index, or without `--gpus`, the file name is `tuning_commands_<device_name>.txt`. The indices must be unique.
+
+The indices only divide the commands and name the files. The commands do not select a GPU. When you run a file, select the GPU yourself, for example with `CUDA_VISIBLE_DEVICES` (NVIDIA) or `HIP_VISIBLE_DEVICES` (AMD). The script reads the name and memory size of the first visible GPU only, so use GPUs of the same model.
+
 ### Step 2: Run the tuning commands
 
-Run each line of `tuning_commands_<device_name>.txt`. You can run the lines one after the other, or you can use a job scheduler.
+Run each line of `tuning_commands_<device_name>.txt`, or of each file for each GPU. You can run the lines one after the other, or you can use a job scheduler.
 
 Each command writes one JSON file in `cache/raw/`. The name of the file contains the matrix size:
 
