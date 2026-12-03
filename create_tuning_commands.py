@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 import argparse
+import os
 from pathlib import Path
 
 
@@ -142,7 +143,17 @@ def construct_axis_search_space(type_in, type_out, max_size):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Create the commands to tune ccglib on this GPU")
     parser.add_argument("--api", choices=sorted(GPU_CLASSES), required=True, help="GPU API: cuda (NVIDIA) or hip (AMD)")
+    parser.add_argument(
+        "--ccglib-dir",
+        type=Path,
+        default=Path(os.environ.get("CCGLIB_DIR", Path(__file__).resolve().parent.parent / "ccglib")),
+        help="Path to the ccglib repository (default: $CCGLIB_DIR if set, else ../ccglib next to this repository)",
+    )
     args = parser.parse_args()
+
+    ccglib_dir = args.ccglib_dir.expanduser().resolve()
+    if not (ccglib_dir / "tuning" / "tune_gemm.py").is_file():
+        parser.exit(1, f"{parser.prog}: error: tuning/tune_gemm.py not found in ccglib directory {ccglib_dir}\n")
 
     try:
         gpu = GPU_CLASSES[args.api]()
@@ -150,9 +161,6 @@ if __name__ == "__main__":
         parser.exit(1, f"{parser.prog}: error: {e}\n")
 
     device_slug = gpu.name.lower().replace(" ", "_")
-
-    # assume ccglib is next to this repo
-    ccglib_dir = Path(__file__).resolve().parent.parent / "ccglib"
 
     fixed_args = {
         "type_in": "float16",
