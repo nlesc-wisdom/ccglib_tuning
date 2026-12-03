@@ -173,6 +173,9 @@ if __name__ == "__main__":
 
     # create command line for each run
     gpu_indices = args.gpus if args.gpus else [0]
+    # indices should be unique
+    if len(gpu_indices) != len(set(gpu_indices)):
+        raise ValueError("GPU indices must be unique")
 
     for i in gpu_indices:
         if len(gpu_indices) == 1:
