@@ -7,7 +7,7 @@ See also tuning results at the time of the ccglib paper [here](https://github.co
 ## Requirements
 
 - An NVIDIA GPU (CUDA) or an AMD GPU (ROCm).
-- The `ccglib` repository. Put it in the same parent directory as this repository.
+- The `ccglib` repository. By default, the scripts look for it in the same parent directory as this repository. To use another location, see [the `ccglib` location](#the-ccglib-location).
 - Python 3.10 or later.
 - [uv](https://docs.astral.sh/uv/).
 
@@ -40,6 +40,16 @@ uv run ./create_tuning_commands.py --api hip
 ```
 
 The commands in `tuning_commands.txt` run `tune_gemm.py` from `ccglib`. This script has its own requirements (for example `kernel_tuner`, `cupy` and `pmt`). Install them in the same environment before you run the commands.
+
+### The `ccglib` location
+
+The commands that `create_tuning_commands.py` makes run `tuning/tune_gemm.py` from `ccglib`. The commands file has the absolute path to this script. If `ccglib` is not next to this repository, set the location in one of these ways. The first way that applies is used:
+
+1. Use the argument `--ccglib-dir`. For example: `uv run ./create_tuning_commands.py --api hip --ccglib-dir ../../nlesc-recruit/ccglib`.
+2. Set the environment variable `CCGLIB_DIR`.
+3. Put `ccglib` in the same parent directory as this repository. This is the default.
+
+A relative path is relative to the directory from which you run the script. A path with `~` also works. The script stops with an error message if it cannot find `tuning/tune_gemm.py` in the directory.
 
 ## Workflow
 
