@@ -149,6 +149,7 @@ if __name__ == "__main__":
         default=Path(os.environ.get("CCGLIB_DIR", Path(__file__).resolve().parent.parent / "ccglib")),
         help="Path to the ccglib repository (default: $CCGLIB_DIR if set, else ../ccglib next to this repository)",
     )
+    parser.add_argument("--gpus", nargs="+", type=int, default=None, help="Space-separate list of GPUs to use (default: %(default)s)")
     args = parser.parse_args()
 
     ccglib_dir = args.ccglib_dir.expanduser().resolve()
@@ -181,8 +182,16 @@ if __name__ == "__main__":
             tuning_args.append(item)
 
     # create command line for each run
-    output_fname = f"tuning_commands_{device_slug}.txt"
-    with open(output_fname, "w") as fp:
-        for item in tuning_args:
-            fp.write(f"{ccglib_dir}/tuning/tune_gemm.py {fixed_arg_str} {item}\n")
-        
+    gpu_indices = args.gpus if args.gpus else [0]
+    # indices should be unique
+    if len(gpu_indices) != len(set(gpu_indices)):
+        raise ValueError("GPU indices must be unique")
+
+    for i in gpu_indices:
+        if len(gpu_indices) == 1:
+            fname = f"tuning_commands_{device_slug}.txt"
+        else:
+            fname = f"tuning_commands_{device_slug}_{i}.txt"
+        with open(fname, "w") as fp:
+            for item in tuning_args[gpu_indices.index(i)::len(gpu_indices)]:
+                fp.write(f"{ccglib_dir}/tuning/tune_gemm.py {fixed_arg_str} {item}\n")
