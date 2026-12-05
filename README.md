@@ -132,6 +132,7 @@ The script reads the matrix size and the types from each file name. It reads the
 
 The script does these checks:
 
+- All files must be complete. A file is incomplete if the tuning of its shape did not finish. The script lists all incomplete files and stops without output.
 - All files must have the same device name, kernel name, tuning parameter names, input type and output type.
 - If a check fails, the script stops with an error message.
 
