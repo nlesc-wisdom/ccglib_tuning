@@ -8,6 +8,7 @@ import sys
 import polars
 import tqdm
 
+
 def is_complete(fname):
     """A Kernel Tuner cache file is valid JSON only after the tuning of the shape has finished."""
     with open(fname, "r") as fp:
