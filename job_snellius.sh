@@ -3,7 +3,6 @@
 #SBATCH --partition=gpu_a100
 #SBATCH --gpus=1
 #SBATCH --time=24:00:00
-#SBATCH --output=slurm-%j.out
 #
 # Run the tuning commands on one NVIDIA GPU on Snellius.
 #
