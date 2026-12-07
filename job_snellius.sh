@@ -7,7 +7,7 @@
 # Run the tuning commands on one NVIDIA GPU on Snellius.
 #
 # Usage, from the root of the repository:
-#   sbatch [-A ACCOUNT] --partition=PARTITION [--time=HH:MM:SS] job_snellius.sh COMMANDS_FILE
+#   sbatch --partition=PARTITION [--time=HH:MM:SS] job_snellius.sh COMMANDS_FILE
 #
 # COMMANDS_FILE is a file that create_tuning_commands.py wrote. There is no
 # default, because the commands depend on the GPU: the memory of the GPU limits
