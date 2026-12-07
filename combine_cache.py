@@ -3,14 +3,41 @@
 import argparse
 import json
 import re
+import sys
 
 import polars
 import tqdm
+
+
+def is_complete(fname):
+    """A Kernel Tuner cache file is valid JSON only after the tuning of the shape has finished."""
+    with open(fname, "r") as fp:
+        try:
+            json.loads(fp.read())
+        except json.decoder.JSONDecodeError:
+            return False
+    return True
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("input_cache", nargs="+", help="Cachefiles to combine")
     args = parser.parse_args()
+
+    # Stop before any work if the tuning of a shape did not finish. Without it, the results
+    # for this shape would be only partly in the output, and nothing would show this.
+    incomplete = [fname for fname in tqdm.tqdm(args.input_cache, desc="Checking") if not is_complete(fname)]
+    if incomplete:
+        print(f"\nError: {len(incomplete)} of {len(args.input_cache)} cache files are incomplete:", file=sys.stderr)
+        for fname in incomplete:
+            print(f"  {fname}", file=sys.stderr)
+        print(
+            "The tuning of these shapes did not finish: a job is still running, or it stopped early.\n"
+            "Wait for the job, or run the tuning commands for these shapes again.\n"
+            "Kernel Tuner continues from the results in the file. No output file is written.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
     # f"{name}_{kernel_name}_{type_in}_to_{type_out}_{batch_size}x{m_global}x{n_global}x{k_global}.json"
     fname_re = re.compile(r"_([a-z]+\d+)_to_([a-z]+\d+)_(\d+)x(\d+)x(\d+)x(\d+)\.json")
@@ -41,11 +68,7 @@ if __name__ == "__main__":
             assert values[key] == ref[key], f"{key}: {values[key]} != {ref[key]}"
 
         with open(fname, "r") as fp:
-            try:
-                cache = json.loads(fp.read())
-            except json.decoder.JSONDecodeError:
-                print(f"Failed to read {fname}:")
-                raise
+            cache = json.loads(fp.read())
 
         for key in ("device_name", "kernel_name", "tune_params_keys"):
             assert cache[key] == ref[key], f"{key}: {cache[key]} != {ref[key]}"
