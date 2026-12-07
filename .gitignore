@@ -12,5 +12,4 @@ venv/
 
 tuning_commands*.txt
 slurm*.out
-job*.sh
 cache/raw*/*.json
