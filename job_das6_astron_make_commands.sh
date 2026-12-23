@@ -14,9 +14,7 @@
 #   sbatch --gres=gpu:R9700:1 --nodelist=gpu01 job_das6_astron_make_commands.sh hip
 #   sbatch --gres=gpu:W7700:1 --nodelist=gpu01 job_das6_astron_make_commands.sh hip
 #   sbatch --gres=gpu:B4000:1 job_das6_astron_make_commands.sh cuda
-# More arguments go to create_tuning_commands.py, for example to limit the size
-# of the problems to the memory of a smaller GPU (14 GB):
-#   sbatch --gres=gpu:R9700:1 --nodelist=gpu01 job_das6_astron_make_commands.sh hip --max-memory 14
+# More arguments go to create_tuning_commands.py.
 # The log is slurm-<jobid>.out. It shows the GPU and the name of the file.
 #
 # --nodelist=gpu01 is there because ROCm works on gpu01 only for now.
