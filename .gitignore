@@ -3,6 +3,8 @@ __pycache__/
 
 .ipynb_checkpoints
 
+temp_*.c
+
 .env
 .venv
 env/
@@ -13,3 +15,4 @@ venv/
 tuning_commands*.txt
 slurm*.out
 cache/raw*/*.json
+.pmt*/

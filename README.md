@@ -7,8 +7,9 @@ See also tuning results at the time of the ccglib paper [here](https://github.co
 ## Requirements
 
 - An NVIDIA GPU (CUDA) or an AMD GPU (ROCm).
+- For an AMD GPU: ROCm 10 and `hip-python` 10. The scripts use the `hip-python` 10 form of `hipGetDeviceProperties(device)`. Older versions of `hip-python` do not work with `create_tuning_commands.py`. The version of `hip-python` must match the version of ROCm.
 - The `ccglib` repository. By default, the scripts look for it in the same parent directory as this repository. To use another location, see [the `ccglib` location](#the-ccglib-location).
-- Python 3.10 or later.
+- Python 3.11 or later.
 - [uv](https://docs.astral.sh/uv/).
 
 If `uv` is not installed, you can install it in your home directory. You do not need root access:

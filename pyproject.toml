@@ -4,14 +4,20 @@ version = "0.1.0"
 description = "Scripts to tune the GEMM kernels of ccglib on a GPU"
 readme = "README.md"
 license = "Apache-2.0"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "cuda-bindings",
     "cuda-core",
-    "hip-python",
+    "hip-python>=10",
+    "kernel-tuner>=1.6.0",
     "polars",
     "tqdm",
 ]
 
+[project.optional-dependencies]
+cupy12 = ["cupy-cuda12x"]
+cupy13 = ["cupy-cuda13x"]
+
 [tool.uv]
 package = false
+conflicts = [[{ extra = "cupy12" }, { extra = "cupy13" }]]
