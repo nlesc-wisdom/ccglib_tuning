@@ -88,8 +88,8 @@ requires-dist = [
     { name = "cuda-core" },
     { name = "cupy-cuda12x", marker = "extra == 'cupy12'" },
     { name = "cupy-cuda13x", marker = "extra == 'cupy13'" },
-    { name = "hip-python" },
-    { name = "kernel-tuner", specifier = ">=1.5.0" },
+    { name = "hip-python", specifier = ">=10" },
+    { name = "kernel-tuner", specifier = ">=1.6.0" },
     { name = "polars" },
     { name = "tqdm" },
 ]
