@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import re
 import sys
 
@@ -54,6 +55,12 @@ if __name__ == "__main__":
     ref["kernel_name"] = cache["kernel_name"]
     ref["tune_params_keys"] = cache["tune_params_keys"]
 
+    # Never replace an existing Parquet file: it can hold results whose raw cache files are gone.
+    output_fname = f"cache/{ref['device_name'].lower().replace(' ', '_')}_{ref['kernel_name']}_{ref['type_in']}_to_{ref['type_out']}.parquet"
+    if os.path.exists(output_fname):
+        print(f"Error: {output_fname} exists. Move or delete it first. No output file is written.", file=sys.stderr)
+        sys.exit(1)
+
     derived_keys = ["batch_size", "m_global", "n_global", "k_global"]
     result_keys = list(next(iter(cache["cache"].values())).keys())
 
@@ -82,5 +89,6 @@ if __name__ == "__main__":
 
     # Convert to parquet
     df = polars.DataFrame(data)
-    output_fname = f"cache/{ref['device_name'].lower().replace(' ', '_')}_{ref['kernel_name']}_{ref['type_in']}_to_{ref['type_out']}.parquet"
-    df.write_parquet(output_fname)
+    # Mode "xb" fails if the file was made while this script ran.
+    with open(output_fname, "xb") as fp:
+        df.write_parquet(fp)
