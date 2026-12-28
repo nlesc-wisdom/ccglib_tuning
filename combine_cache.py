@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import argparse
+import datetime
 import json
 import os
 import re
@@ -54,6 +55,9 @@ if __name__ == "__main__":
     ref["device_name"] = cache["device_name"]
     ref["kernel_name"] = cache["kernel_name"]
     ref["tune_params_keys"] = cache["tune_params_keys"]
+    # Kernel Tuner writes these to each cache file. They are stored in the Parquet metadata.
+    ref["tune_params"] = cache.get("tune_params")
+    ref["objective"] = cache.get("objective")
 
     # Never replace an existing Parquet file: it can hold results whose raw cache files are gone.
     output_fname = f"cache/{ref['device_name'].lower().replace(' ', '_')}_{ref['kernel_name']}_{ref['type_in']}_to_{ref['type_out']}.parquet"
@@ -66,6 +70,7 @@ if __name__ == "__main__":
 
     
     data = {k: [] for k in derived_keys + result_keys}
+    n_errors = 0
 
     # add results from each cache file, with some sanity checks
     for fname in tqdm.tqdm(args.input_cache, desc="Cache files"):
@@ -77,8 +82,8 @@ if __name__ == "__main__":
         with open(fname, "r") as fp:
             cache = json.loads(fp.read())
 
-        for key in ("device_name", "kernel_name", "tune_params_keys"):
-            assert cache[key] == ref[key], f"{key}: {cache[key]} != {ref[key]}"
+        for key in ("device_name", "kernel_name", "tune_params_keys", "tune_params", "objective"):
+            assert cache.get(key) == ref[key], f"{key}: {cache.get(key)} != {ref[key]}"
 
         for result in cache["cache"].values():
             if "__error__" not in result:
@@ -86,9 +91,27 @@ if __name__ == "__main__":
                     data[key].append(int(values[key]))
                 for key in result_keys:
                     data[key].append(result[key])
+            else:
+                n_errors += 1
 
     # Convert to parquet
     df = polars.DataFrame(data)
+    # The rows do not show the search space or the failed configurations, so keep them here.
+    # Parquet metadata values must be strings: lists and dicts are stored as JSON.
+    metadata = {
+        "device_name": ref["device_name"],
+        "kernel_name": ref["kernel_name"],
+        "type_in": ref["type_in"],
+        "type_out": ref["type_out"],
+        "tune_params_keys": json.dumps(ref["tune_params_keys"]),
+        "tune_params": json.dumps(ref["tune_params"]),
+        "objective": json.dumps(ref["objective"]),
+        "n_cache_files": str(len(args.input_cache)),
+        "n_results": str(df.height),
+        "n_errors": str(n_errors),
+        "created_by": "combine_cache.py",
+        "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+    }
     # Mode "xb" fails if the file was made while this script ran.
     with open(output_fname, "xb") as fp:
-        df.write_parquet(fp)
+        df.write_parquet(fp, metadata=metadata)
