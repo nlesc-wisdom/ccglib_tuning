@@ -133,10 +133,12 @@ The script reads the matrix size and the types from each file name. It reads the
 The script does these checks:
 
 - All files must be complete. A file is incomplete if the tuning of its shape did not finish. The script lists all incomplete files and stops without output.
-- All files must have the same device name, kernel name, tuning parameter names, input type and output type.
+- All files must have the same device name, kernel name, tuning parameter names, tuning parameter values, objective, input type and output type.
+- The batch size in `problem_size` must be the same as in the file name.
+- The output file must not exist. The script does not replace a Parquet file. To make the file again, move or delete the old file first.
 - If a check fails, the script stops with an error message.
 
-The script ignores each tuning configuration that has an `__error__` entry.
+The script ignores each tuning configuration that has an `__error__` entry. The metadata of the Parquet file gives the number of these configurations.
 
 The script writes one Parquet file:
 
@@ -144,10 +146,49 @@ The script writes one Parquet file:
 cache/<device_name>_<kernel>_<type_in>_to_<type_out>.parquet
 ```
 
-Each row in the Parquet file is one tuning configuration. The columns are:
+### The Parquet file format
 
-- `batch_size`, `m_global`, `n_global` and `k_global`
-- all tuning parameters
-- all measured results
+Each row is one tuning configuration of one matrix size. The file has these columns:
+
+| Column | Description |
+| --- | --- |
+| `batch_size`, `m_global`, `n_global`, `k_global` | The matrix size, from the file name of the JSON cache file. |
+| `m_padded`, `n_padded` | The size of `m` and `n` after padding, from `problem_size` in the JSON cache file. The `opt` kernel runs on the padded size. |
+| `block_size_x`, `block_size_y`, `block_size_z`, `M_PER_BLOCK`, `N_PER_BLOCK`, `NBUFFER` | The tuning parameters. |
+| `M_PER_WARP`, `N_PER_WARP` | Values that follow from the tuning parameters. |
+| `time` | The mean of `times`, in ms. |
+| `times` | The time of each kernel run, in ms. |
+| `compile_time`, `benchmark_time` | The time to compile and to benchmark the configuration, in ms. |
+| `verification_time` | The time to verify the result, in ms. The value is 0 in the current files. |
+| `TFLOPS` | The speed, from `8 * batch_size * m_global * n_global * k_global` operations. The work for the padding is not included. |
+| `<observer>_power`, `Watt` | The mean power, in W. `<observer>` is `nvidia`, `amdsmi` or `rocm`. |
+| `<observer>_energy` | The energy of one kernel run, in J. |
+| `TFLOPS/J` | `TFLOPS` divided by `Watt`. This is TFLOP per joule. |
+| `timestamp` | The time of the measurement, in UTC. |
+
+The file also has metadata. Each value is a string. Lists and dicts are in JSON format.
+
+| Key | Description |
+| --- | --- |
+| `device_name`, `kernel_name` | The device and the kernel, from the JSON cache files. |
+| `type_in`, `type_out` | The input type and the output type, from the file names. |
+| `tune_params_keys`, `tune_params` | The names and the values of the tuning parameters that the tuning searched. The rows have only the configurations that worked. |
+| `objective` | The objective of the tuning. |
+| `n_cache_files` | The number of JSON cache files. |
+| `n_results`, `n_errors` | The number of rows, and the number of configurations that the script ignored because of an error. |
+| `created_by`, `created_at` | The script that made the file, and the time in UTC. |
+
+To read the data and the metadata with Polars:
+
+```python
+import json
+import polars as pl
+
+df = pl.read_parquet(fname)
+metadata = pl.read_parquet_metadata(fname)
+tune_params = json.loads(metadata["tune_params"])
+```
+
+Parquet files from before this format do not have the metadata and the columns `m_padded` and `n_padded`.
 
 Use one cache file for each device. Do not combine files from different devices.
