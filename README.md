@@ -190,3 +190,30 @@ tune_params = json.loads(metadata["tune_params"])
 ```
 
 Use one cache file for each device. Do not combine files from different devices.
+
+## Wisdom files for ccglib
+
+ccglib can read its tuning parameters from Kernel Launcher wisdom files at run time. The script `parquet_to_wisdom.py` makes these files from the Parquet files:
+
+```
+uv run ./parquet_to_wisdom.py cache/nvidia_*.parquet --output wisdom/nvidia
+uv run ./parquet_to_wisdom.py cache/amd_*.parquet --output wisdom/amd
+```
+
+The script writes one file for each tuning key: `<kernel_name>_<type_in>_to_<type_out>.wisdom`. Each record is one shape of one device:
+
+- `config`: the values of `M_PER_BLOCK`, `N_PER_BLOCK`, `M_PER_WARP`, `N_PER_WARP` and `NBUFFER`.
+- `problem_size`: `m_global`, `n_global` and `k_global`, without padding.
+- `features`: `BATCH_SIZE`.
+- `environment`: the device name, the architecture (for example `sm_90` or `gfx1101`) and the Parquet file.
+- `time`: the time in ms.
+
+Use `--top` to keep more than one configuration for each shape. The default is 1.
+
+Make separate directories for NVIDIA and AMD. Kernel Launcher writes a warning for each record that is not valid on the GPU. For example, `NBUFFER` must be 1 on AMD.
+
+The Parquet files do not have the architecture of the device. The script has a table with the architecture of each tuned device. For a new device, give the architecture with `--arch`, for example `--arch "NVIDIA H100=sm_90"`.
+
+The script does not replace a wisdom file. To make the file again, move or delete the old file first.
+
+To use the files, set `CCGLIB_WISDOM_DIR` to the directory. This needs ccglib with Kernel Launcher support (nlesc-recruit/ccglib#67).
