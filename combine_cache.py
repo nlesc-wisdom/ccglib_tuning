@@ -66,10 +66,13 @@ if __name__ == "__main__":
         sys.exit(1)
 
     derived_keys = ["batch_size", "m_global", "n_global", "k_global"]
+    # Sizes after padding, from the problem_size that tune_gemm.py gives to Kernel Tuner.
+    # The padding rule can change between versions of tune_gemm.py, so store what was run.
+    padded_keys = ["m_padded", "n_padded"]
     result_keys = list(next(iter(cache["cache"].values())).keys())
 
     
-    data = {k: [] for k in derived_keys + result_keys}
+    data = {k: [] for k in derived_keys + padded_keys + result_keys}
     n_errors = 0
 
     # add results from each cache file, with some sanity checks
@@ -85,10 +88,17 @@ if __name__ == "__main__":
         for key in ("device_name", "kernel_name", "tune_params_keys", "tune_params", "objective"):
             assert cache.get(key) == ref[key], f"{key}: {cache.get(key)} != {ref[key]}"
 
+        # tune_gemm.py: problem_size = (n_padded, m_padded, batch_size)
+        n_padded, m_padded, batch_size = cache["problem_size"]
+        assert batch_size == int(values["batch_size"]), f"{fname}: problem_size {cache['problem_size']} does not match batch_size"
+        assert m_padded >= int(values["m_global"]) and n_padded >= int(values["n_global"]), f"{fname}: problem_size {cache['problem_size']} is smaller than the shape"
+
         for result in cache["cache"].values():
             if "__error__" not in result:
                 for key in derived_keys:
                     data[key].append(int(values[key]))
+                data["m_padded"].append(m_padded)
+                data["n_padded"].append(n_padded)
                 for key in result_keys:
                     data[key].append(result[key])
             else:
