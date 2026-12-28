@@ -189,6 +189,4 @@ metadata = pl.read_parquet_metadata(fname)
 tune_params = json.loads(metadata["tune_params"])
 ```
 
-Parquet files from before this format do not have the metadata and the columns `m_padded` and `n_padded`.
-
 Use one cache file for each device. Do not combine files from different devices.
